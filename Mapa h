@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hledač Pokladů</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100vw; }
+        .control-panel { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000; background: rgba(255, 255, 255, 0.9); padding: 15px; border-radius: 10px; width: 80%; max-width: 300px; text-align: center; }
+        input[type=range] { width: 100%; }
+        .locate-btn { position: absolute; top: 20px; right: 20px; z-index: 1000; background: white; padding: 10px; border: 2px solid #ccc; border-radius: 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <button class="locate-btn" onclick="map.locate({setView: true, maxZoom: 18})">KDE JSEM?</button>
+    <div class="control-panel">
+        <label>Průhlednost staré mapy:</label>
+        <input type="range" id="opacity" min="0" max="1" step="0.1" value="0.7">
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var modern = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
+        var historicka = L.tileLayer.wms('https://ags.cuzk.cz/arcgis/services/archiv/archiv/MapServer/WMSServer', {
+            layers: '0', format: 'image/png', transparent: true, opacity: 0.7, version: '1.3.0'
+        });
+        var map = L.map('map', { center: [49.7, 17.9], zoom: 13, layers: [modern, historicka] });
+        var locationMarker = L.circleMarker([0,0], { color: '#007bff', radius: 8 }).addTo(map);
+        map.on('locationfound', function(e) { locationMarker.setLatLng(e.latlng); });
+        map.locate({setView: true, maxZoom: 16, watch: true});
+        document.getElementById('opacity').addEventListener('input', function(e) { historicka.setOpacity(e.target.value); });
+    </script>
+</body>
+</html>
